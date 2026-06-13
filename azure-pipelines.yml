@@ -16,7 +16,7 @@ steps:
     containerRegistry: 'DOCKERSERVICECONNECTION'
     repository: 'blazeak/dockerpipeline'
     command: 'buildAndPush'
-    Dockerfile: 'Dockerfile'
+    Dockerfile: 'DOCKERPIPELINE/Dockerfile'
     tags: |
       latest
       $(Build.BuildId)
