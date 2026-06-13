@@ -24,7 +24,7 @@ stages:
     - task: Docker@2
       displayName: Build and Push Docker Image
       inputs:
-        containerRegistry: dockerhub
+        containerRegistry: DOCKERSERVICECONNECTION
         repository: blazeak/dockerpipeline
         command: buildAndPush
         Dockerfile: '**/Dockerfile'
@@ -35,7 +35,7 @@ stages:
     - task: SSH@0
       displayName: Deploy to Ubuntu VM
       inputs:
-        sshEndpoint: UbuntuVM
+        sshEndpoint: VIRTUALMACHINE
         runOptions: inline
         inline: |
 
