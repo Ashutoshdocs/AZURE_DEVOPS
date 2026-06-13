@@ -1,0 +1,66 @@
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+- group: group
+
+stages:
+
+- stage: BuildAndDeploy
+  displayName: Build Push and Deploy
+
+  jobs:
+
+  - job: DockerBuildDeploy
+    displayName: Build Docker Image
+
+    steps:
+
+    - checkout: self
+
+    - task: Docker@2
+      displayName: Build and Push Docker Image
+      inputs:
+        containerRegistry: dockerhub
+        repository: blazeak/dockerpipeline
+        command: buildAndPush
+        Dockerfile: '**/Dockerfile'
+        tags: |
+          latest
+          $(Build.BuildId)
+
+    - task: SSH@0
+      displayName: Deploy to Ubuntu VM
+      inputs:
+        sshEndpoint: UbuntuVM
+        runOptions: inline
+        inline: |
+
+          echo "Pulling latest image..."
+
+          docker pull blazeak/dockerpipeline:latest
+
+          echo "Stopping old container..."
+
+          docker stop dockerpipeline || true
+
+          echo "Removing old container..."
+
+          docker rm dockerpipeline || true
+
+          echo "Starting new container..."
+
+          docker run -d \
+          --name dockerpipeline \
+          --restart unless-stopped \
+          -p 80:5000 \
+           blazeak/dockerpipeline:latest
+
+          echo "Cleaning old images..."
+
+          docker image prune -f
+
+          echo "Deployment completed."
